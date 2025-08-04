@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Machine Experience</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #8B4513, #D2691E, #F4A460);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .scene-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            max-width: 1000px;
+            width: 100%;
+            position: relative;
+        }
+
+        /* Mobile responsive adjustments */
+        @media (max-width: 768px) {
+            .scene-container {
+                gap: 20px;
+                padding: 10px;
+            }
+            
+            .welcome-text {
+                font-size: 2rem;
+            }
+            
+            .start-button {
+                font-size: 1.2rem;
+                padding: 12px 30px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .scene-container {
+                gap: 15px;
+            }
+            
+            .welcome-text {
+                font-size: 1.5rem;
+            }
+            
+            .start-button {
+                font-size: 1rem;
+                padding: 10px 25px;
+            }
+            
+            .lady-character {
+                width: 150px;
+                height: 320px;
+            }
+            
+            .coffee-machine {
+                width: 180px;
+                height: 270px;
+            }
+            
+            .speech-bubble {
+                font-size: 0.8rem;
+                min-width: 120px;
+                padding: 8px 12px;
+            }
+            
+            .coffee-buttons {
+                grid-template-columns: 1fr;
+                gap: 4px;
+            }
+            
+            .coffee-btn {
+                padding: 8px 4px;
+                font-size: 0.7rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .scene-container {
+                gap: 10px;
+                padding: 5px;
+            }
+            
+            .lady-character {
+                width: 130px;
+                height: 280px;
+            }
+            
+            .coffee-machine {
+                width: 160px;
+                height: 240px;
+            }
+            
+            .welcome-text {
+                font-size: 1.2rem;
+            }
+            
+            .start-button {
+                font-size: 0.9rem;
+                padding: 8px 20px;
+            }
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #2c1810, #8B4513);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 1s ease;
+        }
+
+        .welcome-text {
+            color: #fff;
+            font-size: 3rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            animation: fadeInUp 1s ease;
+        }
+
+        .start-button {
+            background: linear-gradient(145deg, #8B4513, #D2691E);
+            border: none;
+            border-radius: 25px;
+            padding: 15px 40px;
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            animation: fadeInUp 1s ease 0.5s both;
+        }
+
+        .start-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Lady Character - Mobile friendly size */
+        .lady-character {
+            width: 180px;
+            height: 380px;
+            position: relative;
+            transition: all 1s ease;
+            opacity: 0;
+        }
+
+        /* Head and Face */
+        .lady-head {
+            width: 50px;
+            height: 60px;
+            background: #FDBCB4;
+            border-radius: 25px 25px 22px 22px;
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .lady-hair {
+            width: 60px;
+            height: 35px;
+            background: linear-gradient(145deg, #654321, #8B4513);
+            border-radius: 30px 30px 15px 15px;
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .hair-bun {
+            width: 18px;
+            height: 18px;
+            background: linear-gradient(145deg, #654321, #8B4513);
+            border-radius: 50%;
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .lady-eyes {
+            position: absolute;
+            top: 18px;
+            width: 100%;
+        }
+
+        .eye {
+            width: 4px;
+            height: 4px;
+            background: #333;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .eye.left { left: 12px; }
+        .eye.right { right: 12px; }
+
+        .lady-smile {
+            position: absolute;
+            top: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 6px;
+            border: 2px solid #D2691E;
+            border-top: none;
+            border-radius: 0 0 12px 12px;
+        }
+
+        /* Green Shirt */
+        .lady-shirt {
+            width: 60px;
+            height: 75px;
+            background: linear-gradient(145deg, #228B22, #32CD32);
+            border-radius: 10px 10px 0 0;
+            position: absolute;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Brown Apron */
+        .lady-apron {
+            width: 65px;
+            height: 120px;
+            background: linear-gradient(145deg, #8B4513, #A0522D);
+            border-radius: 6px 6px 0 0;
+            position: absolute;
+            top: 85px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .apron-strap {
+            width: 2px;
+            height: 20px;
+            background: #654321;
+            position: absolute;
+            top: -15px;
+            border-radius: 2px;
+        }
+
+        .apron-strap.left { left: 10px; }
+        .apron-strap.right { right: 10px; }
+
+        .apron-pocket {
+            width: 20px;
+            height: 15px;
+            background: rgba(101, 67, 33, 0.3);
+            border: 1px solid #654321;
+            border-radius: 0 0 3px 3px;
+            position: absolute;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Arms */
+        .lady-arms {
+            position: absolute;
+            top: 95px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .arm {
+            width: 35px;
+            height: 10px;
+            background: #FDBCB4;
+            border-radius: 5px;
+            position: absolute;
+            transform-origin: center left;
+        }
+
+        .arm.left {
+            left: -25px;
+            transform: rotate(20deg);
+            transition: transform 1s ease;
+        }
+
+        .arm.right {
+            right: -25px;
+            transform: rotate(-20deg);
+            transition: transform 1s ease;
+        }
+
+        .hand {
+            width: 11px;
+            height: 11px;
+            background: #FDBCB4;
+            border-radius: 50%;
+            position: absolute;
+            top: -1px;
+        }
+
+        .hand.left { right: -6px; }
+        .hand.right { left: -6px; }
+
+        /* Proper Legs - Mobile friendly size */
+        .lady-legs {
+            position: absolute;
+            bottom: 0px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .leg {
+            width: 15px;
+            height: 105px;
+            background: #FDBCB4;
+            border-radius: 8px;
+            position: absolute;
+            bottom: 10px;
+        }
+
+        .leg.left { left: -12px; }
+        .leg.right { right: -3px; }
+
+        .shoe {
+            width: 18px;
+            height: 10px;
+            background: #000;
+            border-radius: 9px 9px 4px 4px;
+            position: absolute;
+            bottom: 0px;
+        }
+
+        .shoe.left { left: -13px; }
+        .shoe.right { right: -5px; }
+
+        .speech-bubble {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            border: 2px solid #333;
+            border-radius: 15px;
+            padding: 10px 15px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #333;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.5s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            min-width: 140px;
+            text-align: center;
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border: 12px solid transparent;
+            border-top-color: #fff;
+        }
+
+        .speech-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border: 15px solid transparent;
+            border-top-color: #333;
+        }
+
+        .speech-bubble.show {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+        }
+
+        /* Coffee Machine - Mobile friendly size */
+        .coffee-machine {
+            width: 200px;
+            height: 300px;
+            background: linear-gradient(145deg, #4a4a4a, #2a2a2a);
+            border-radius: 14px 14px 6px 6px;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            overflow: visible;
+            transition: all 1s ease;
+            opacity: 0;
+        }
+
+        /* Machine Top Section */
+        .machine-top {
+            background: linear-gradient(145deg, #5a5a5a, #3a3a3a);
+            height: 60px;
+            border-radius: 14px 14px 0 0;
+            position: relative;
+            border-bottom: 2px solid #1a1a1a;
+        }
+
+        .water-tank {
+            position: absolute;
+            right: 12px;
+            top: 8px;
+            width: 35px;
+            height: 50px;
+            background: rgba(173, 216, 230, 0.3);
+            border: 2px solid #333;
+            border-radius: 3px;
+        }
+
+        .water-level {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80%;
+            background: linear-gradient(to top, #4da6ff, #87ceeb);
+            border-radius: 0 0 1px 1px;
+        }
+
+        .brand-logo {
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            color: #fff;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            background: linear-gradient(145deg, #333, #222);
+            margin: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #444;
+            opacity: 0;
+            transition: all 0.5s ease;
+            z-index: 10;
+        }
+
+        .display-screen {
+            background: #000;
+            border: 2px solid #333;
+            border-radius: 4px;
+            padding: 5px;
+            margin-bottom: 10px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .status-text {
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            font-size: 0.6rem;
+            text-align: center;
+        }
+
+        .coffee-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+        }
+
+        .coffee-btn {
+            background: linear-gradient(145deg, #666, #444);
+            border: 1px solid #777;
+            border-radius: 4px;
+            padding: 6px 3px;
+            color: #fff;
+            font-size: 0.6rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: inset 0 1px 3px rgba(255,255,255,0.1);
+        }
+
+        .coffee-btn:hover {
+            background: linear-gradient(145deg, #777, #555);
+            transform: translateY(-1px);
+        }
+
+        .coffee-btn:active {
+            transform: translateY(1px);
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .coffee-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Brewing Area */
+        .brewing-section {
+            position: relative;
+            height: 150px;
+            background: linear-gradient(145deg, #3a3a3a, #2a2a2a);
+            margin: 0 12px 12px 12px;
+            border-radius: 8px;
+            border: 2px solid #1a1a1a;
+        }
+
+        /* Single Combined Spout */
+        .combined-spout {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 45px;
+            height: 8px;
+            background: linear-gradient(145deg, #555, #333);
+            border-radius: 0 0 4px 4px;
+            z-index: 10;
+        }
+
+        .combined-spout::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            background: #333;
+            border-radius: 50%;
+        }
+
+        /* Cup and Tray */
+        .cup-tray {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 85px;
+            height: 12px;
+            background: linear-gradient(145deg, #666, #444);
+            border-radius: 5px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .coffee-cup {
+            position: absolute;
+            bottom: 36px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 48px;
+            background: linear-gradient(to bottom, #fff 0%, #f5f5f5 100%);
+            border-radius: 0 0 30px 30px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+            transition: all 1s ease;
+        }
+
+        .coffee-cup.passed {
+            transform: translateX(-50%) translateY(-15px) scale(0.9);
+        }
+
+        .coffee-cup::before {
+            content: '';
+            position: absolute;
+            right: -12px;
+            top: 8px;
+            width: 15px;
+            height: 18px;
+            border: 3px solid #f5f5f5;
+            border-left: none;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .coffee-liquid {
+            position: absolute;
+            bottom: 0;
+            left: 4px;
+            right: 4px;
+            border-radius: 0 0 26px 26px;
+            transition: all 1.5s ease;
+            height: 0;
+            overflow: hidden;
+        }
+
+        .foam-layer {
+            position: absolute;
+            top: -5px;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: linear-gradient(to bottom, #fff 0%, #f5f5f5 100%);
+            border-radius: 30px 30px 0 0;
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+
+        /* Single Pouring Stream */
+        .liquid-stream {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            border-radius: 1px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Steam Effects */
+        .steam {
+            position: absolute;
+            bottom: 84px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 35px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .steam-particle {
+            position: absolute;
+            background: rgba(255,255,255,0.7);
+            border-radius: 50%;
+            animation: steam-rise 2s infinite ease-out;
+        }
+
+        .steam-particle:nth-child(1) {
+            width: 4px;
+            height: 4px;
+            left: 4px;
+            animation-delay: 0s;
+        }
+
+        .steam-particle:nth-child(2) {
+            width: 3px;
+            height: 3px;
+            left: 10px;
+            animation-delay: 0.5s;
+        }
+
+        .steam-particle:nth-child(3) {
+            width: 5px;
+            height: 5px;
+            left: 16px;
+            animation-delay: 1s;
+        }
+
+        @keyframes steam-rise {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            30% { opacity: 1; }
+            100% { transform: translateY(-24px) scale(1.5); opacity: 0; }
+        }
+
+        /* Coffee Colors */
+        .espresso-color { background: linear-gradient(to bottom, #3c1810, #2a0f08); }
+        .americano-color { background: linear-gradient(to bottom, #4a2318, #3c1810); }
+        .latte-color { background: linear-gradient(to bottom, #d4a574 30%, #8B4513 70%, #3c1810); }
+        .mocha-color { background: linear-gradient(to bottom, #d4a574 20%, #8B4513 40%, #4a2318 80%); }
+
+        /* Stream Colors */
+        .coffee-stream-color { background: linear-gradient(to bottom, #8B4513, #3c1810); }
+        .milk-stream-color { background: linear-gradient(to bottom, #fff, #f5f5f5); }
+
+        /* Power Button */
+        .power-button {
+            position: absolute;
+            top: 8px;
+            right: 55px;
+            width: 16px;
+            height: 16px;
+            background: linear-gradient(145deg, #333, #111);
+            border: 1px solid #444;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .power-light {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 4px;
+            height: 4px;
+            background: #00ff00;
+            border-radius: 50%;
+            box-shadow: 0 0 4px #00ff00;
+        }
+
+        .show-elements {
+            opacity: 1 !important;
+        }
+
+        .hide-welcome {
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Welcome Screen -->
+    <div class="welcome-screen" id="welcome-screen">
+        <div class="welcome-text">Let's start your brewtiful day! ☕</div>
+        <button class="start-button" onclick="startExperience()">Start Brewing</button>
+    </div>
+
+    <!-- Main Scene -->
+    <div class="scene-container">
+        <!-- Lady Character -->
+        <div class="lady-character" id="lady-character">
+            <div class="lady-head">
+                <div class="lady-hair">
+                    <div class="hair-bun"></div>
+                </div>
+                <div class="lady-eyes">
+                    <div class="eye left"></div>
+                    <div class="eye right"></div>
+                </div>
+                <div class="lady-smile"></div>
+            </div>
+            <div class="lady-shirt"></div>
+            <div class="lady-apron">
+                <div class="apron-strap left"></div>
+                <div class="apron-strap right"></div>
+                <div class="apron-pocket"></div>
+            </div>
+            <div class="lady-arms">
+                <div class="arm left" id="left-arm">
+                    <div class="hand left"></div>
+                </div>
+                <div class="arm right" id="right-arm">
+                    <div class="hand right"></div>
+                </div>
+            </div>
+            <div class="lady-legs">
+                <div class="leg left">
+                    <div class="shoe left"></div>
+                </div>
+                <div class="leg right">
+                    <div class="shoe right"></div>
+                </div>
+            </div>
+            <div class="speech-bubble" id="speech-bubble">
+                What would you like to have?
+            </div>
+        </div>
+
+        <!-- Coffee Machine -->
+        <div class="coffee-machine" id="coffee-machine">
+            <!-- Machine Top -->
+            <div class="machine-top">
+                <div class="brand-logo">ESPRESSO PRO</div>
+                <div class="power-button">
+                    <div class="power-light"></div>
+                </div>
+                <div class="water-tank">
+                    <div class="water-level"></div>
+                </div>
+            </div>
+
+            <!-- Control Panel -->
+            <div class="control-panel" id="control-panel">
+                <div class="display-screen">
+                    <div class="status-text" id="status">SELECT YOUR COFFEE</div>
+                </div>
+                <div class="coffee-buttons">
+                    <button class="coffee-btn" onclick="brewCoffee('espresso')">ESPRESSO</button>
+                    <button class="coffee-btn" onclick="brewCoffee('americano')">AMERICANO</button>
+                    <button class="coffee-btn" onclick="brewCoffee('latte')">LATTE</button>
+                    <button class="coffee-btn" onclick="brewCoffee('cappuccino')">CAPPUCCINO</button>
+                </div>
+            </div>
+
+            <!-- Brewing Section -->
+            <div class="brewing-section">
+                <div class="combined-spout"></div>
+                
+                <div class="liquid-stream" id="liquid-stream"></div>
+                
+                <div class="coffee-cup" id="coffee-cup">
+                    <div class="coffee-liquid" id="coffee-liquid"></div>
+                    <div class="foam-layer" id="foam-layer"></div>
+                </div>
+                
+                <div class="steam" id="steam">
+                    <div class="steam-particle"></div>
+                    <div class="steam-particle"></div>
+                    <div class="steam-particle"></div>
+                </div>
+                
+                <div class="cup-tray"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isBrewing = false;
+        let experienceStarted = false;
+
+        const coffeeRecipes = {
+            espresso: {
+                name: 'ESPRESSO',
+                liquidClass: 'espresso-color',
+                height: '15px',
+                brewTime: 4000,
+                needsMilk: false,
+                steps: [
+                    { time: 500, message: 'GRINDING BEANS...' },
+                    { time: 1000, message: 'HEATING WATER...' },
+                    { time: 1500, message: 'BREWING...' },
+                    { time: 3000, message: 'EXTRACTING...' }
+                ],
+                pourSteps: [
+                    { type: 'coffee', start: 1600, duration: 2000 }
+                ]
+            },
+            americano: {
+                name: 'AMERICANO',
+                liquidClass: 'americano-color',
+                height: '30px',
+                brewTime: 5000,
+                needsMilk: false,
+                steps: [
+                    { time: 500, message: 'BREWING ESPRESSO...' },
+                    { time: 2000, message: 'ADDING HOT WATER...' },
+                    { time: 3500, message: 'MIXING...' },
+                    { time: 4500, message: 'FINALIZING...' }
+                ],
+                pourSteps: [
+                    { type: 'coffee', start: 1500, duration: 1800 },
+                    { type: 'water', start: 3500, duration: 1200 }
+                ]
+            },
+            latte: {
+                name: 'LATTE',
+                liquidClass: 'latte-color',
+                height: '36px',
+                brewTime: 7000,
+                needsMilk: true,
+                hasFoam: true,
+                steps: [
+                    { time: 500, message: 'BREWING ESPRESSO...' },
+                    { time: 2500, message: 'STEAMING MILK...' },
+                    { time: 4000, message: 'POURING COFFEE...' },
+                    { time: 5500, message: 'ADDING MILK...' },
+                    { time: 6500, message: 'CREATING FOAM...' }
+                ],
+                pourSteps: [
+                    { type: 'coffee', start: 1500, duration: 1500 },
+                    { type: 'milk', start: 4500, duration: 2000 }
+                ]
+            },
+            cappuccino: {
+                name: 'CAPPUCCINO',
+                liquidClass: 'cappuccino-color',
+                height: '34px',
+                brewTime: 6500,
+                needsMilk: true,
+                hasFoam: true,
+                steps: [
+                    { time: 500, message: 'BREWING ESPRESSO...' },
+                    { time: 2000, message: 'STEAMING MILK...' },
+                    { time: 3500, message: 'POURING COFFEE...' },
+                    { time: 4500, message: 'FROTHING MILK...' },
+                    { time: 5500, message: 'PERFECT FOAM...' }
+                ],
+                pourSteps: [
+                    { type: 'coffee', start: 1400, duration: 1400 },
+                    { type: 'milk', start: 3800, duration: 1800 }
+                ]
+            },
+            mocha: {
+                name: 'MOCHA',
+                liquidClass: 'mocha-color',
+                height: '40px',
+                brewTime: 8000,
+                needsMilk: true,
+                hasFoam: true,
+                steps: [
+                    { time: 500, message: 'MELTING CHOCOLATE...' },
+                    { time: 1500, message: 'BREWING ESPRESSO...' },
+                    { time: 3000, message: 'STEAMING MILK...' },
+                    { time: 4500, message: 'POURING COFFEE...' },
+                    { time: 6000, message: 'ADDING MILK...' },
+                    { time: 7500, message: 'FINAL TOUCHES...' }
+                ],
+                pourSteps: [
+                    { type: 'coffee', start: 1800, duration: 1800 },
+                    { type: 'milk', start: 5000, duration: 2200 }
+                ]
+            }
+        };
+
+        function startExperience() {
+            document.getElementById('welcome-screen').classList.add('hide-welcome');
+            
+            setTimeout(() => {
+                document.getElementById('lady-character').classList.add('show-elements');
+                document.getElementById('coffee-machine').classList.add('show-elements');
+                
+                setTimeout(() => {
+                    document.getElementById('speech-bubble').classList.add('show');
+                    document.getElementById('control-panel').classList.add('show-elements');
+                }, 1000);
+            }, 1000);
+            
+            experienceStarted = true;
+        }
+
+        function brewCoffee(type) {
+            if (isBrewing) return;
+            
+            isBrewing = true;
+            const recipe = coffeeRecipes[type];
+            const statusEl = document.getElementById('status');
+            const liquidEl = document.getElementById('coffee-liquid');
+            const foamEl = document.getElementById('foam-layer');
+            const steamEl = document.getElementById('steam');
+            const liquidStreamEl = document.getElementById('liquid-stream');
+            const speechBubble = document.getElementById('speech-bubble');
+            
+            // Disable all buttons
+            document.querySelectorAll('.coffee-btn').forEach(btn => {
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+            });
+
+            // Lady says brewing message
+            speechBubble.textContent = `Brewing your ${recipe.name}...`;
+
+            // Reset cup
+            liquidEl.style.height = '0';
+            liquidEl.className = 'coffee-liquid';
+            foamEl.style.opacity = '0';
+            steamEl.style.opacity = '0';
+            liquidStreamEl.style.opacity = '0';
+
+            // Execute brewing steps
+            recipe.steps.forEach(step => {
+                setTimeout(() => {
+                    statusEl.textContent = step.message;
+                }, step.time);
+            });
+
+            // Execute sequential pouring steps
+            recipe.pourSteps.forEach(pourStep => {
+                setTimeout(() => {
+                    // Change stream color based on liquid type
+                    if (pourStep.type === 'coffee') {
+                        liquidStreamEl.className = 'liquid-stream coffee-stream-color';
+                    } else if (pourStep.type === 'milk') {
+                        liquidStreamEl.className = 'liquid-stream milk-stream-color';
+                    } else {
+                        liquidStreamEl.className = 'liquid-stream coffee-stream-color';
+                    }
+                    
+                    liquidStreamEl.style.opacity = '1';
+                    liquidStreamEl.style.height = '60px';
+                    
+                    // Fill cup with liquid
+                    setTimeout(() => {
+                        if (!liquidEl.classList.contains(recipe.liquidClass)) {
+                            liquidEl.classList.add(recipe.liquidClass);
+                        }
+                        liquidEl.style.height = recipe.height;
+                    }, 400);
+                    
+                    // Stop stream
+                    setTimeout(() => {
+                        liquidStreamEl.style.opacity = '0';
+                    }, pourStep.duration);
+                }, pourStep.start);
+            });
+
+            // Add foam if needed
+            if (recipe.hasFoam) {
+                const lastPourStep = recipe.pourSteps[recipe.pourSteps.length - 1];
+                const foamTime = lastPourStep.start + lastPourStep.duration - 500;
+                
+                setTimeout(() => {
+                    foamEl.style.opacity = '1';
+                }, foamTime);
+            }
+
+            // Complete brewing
+            setTimeout(() => {
+                steamEl.style.opacity = '1';
+                statusEl.textContent = `${recipe.name} READY!`;
+                speechBubble.textContent = `Your ${recipe.name} is ready! ☕`;
+                
+                // Pass the cup after a short delay
+                setTimeout(() => {
+                    const cupEl = document.getElementById('coffee-cup');
+                    cupEl.classList.add('passed');
+                    speechBubble.textContent = 'Here you go! ☕';
+                    
+                    // Say goodbye and restart
+                    setTimeout(() => {
+                        speechBubble.textContent = 'See you again soon! 👋';
+                        
+                        // Wait for cup to empty and restart
+                        setTimeout(() => {
+                            // Empty the cup
+                            liquidEl.style.height = '0';
+                            liquidEl.className = 'coffee-liquid';
+                            foamEl.style.opacity = '0';
+                            steamEl.style.opacity = '0';
+                            
+                            // Reset cup position
+                            setTimeout(() => {
+                                cupEl.classList.remove('passed');
+                                
+                                // Reset everything
+                                setTimeout(() => {
+                                    document.querySelectorAll('.coffee-btn').forEach(btn => {
+                                        btn.disabled = false;
+                                        btn.style.opacity = '1';
+                                    });
+                                    isBrewing = false;
+                                    speechBubble.textContent = 'What would you like to have?';
+                                    statusEl.textContent = 'SELECT YOUR COFFEE';
+                                }, 1000);
+                            }, 1000);
+                        }, 2000);
+                    }, 2000);
+                }, 2000);
+            }, recipe.brewTime);
+        }
+
+        // Add button press effects
+        document.querySelectorAll('.coffee-btn').forEach(btn => {
+            btn.addEventListener('mousedown', function() {
+                this.style.transform = 'translateY(2px)';
+            });
+            
+            btn.addEventListener('mouseup', function() {
+                this.style.transform = 'translateY(-1px)';
+            });
+            
+            btn.addEventListener('mouseleave', function() {
+                this.style.transform = '';
+            });
+        });
+    </script>
+</body>
+</html>
